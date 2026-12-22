@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/media/banner.png" alt="Campaign Budget Agent: the model decides, Python allocates, the model explains" width="820">
+<img src="docs/media/banner.png" alt="Campaign Budget Agent. A real request: 155 dollars to spend on three ads. The cheapest is rejected because 13.4% of its results are invalid and the limit is 8%. The other two get 57 and 88 dollars, and 10 dollars stay unspent. Five steps alternate between Python and the model: evidence, decide, allocate, explain, verify." width="900">
 
 <h1>Campaign Budget Agent</h1>
 
