@@ -3,6 +3,15 @@
 All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Semantic Versioning](https://semver.org/).
 
+## [2.1.0] - 2026-12-23
+
+### Added
+- `campaign-agent show <case>`: the evidence, limits and budget split for one request, without a model or a key.
+- A terminal recording and an overview table in the README.
+
+### Changed
+- The README has a centred header, a start command near the top and a diagram that is readable at page width.
+
 ## [2.0.0] - 2026-12-23
 
 The first version in this repository: a rebuild after studying the submitted run. Checked offline on all 500 requests; not run against the live models.
@@ -32,5 +41,6 @@ Submitted to HackerRank Orchestrate (December 2026), "Are the Campaigns Working?
 - A full run over 500 requests. Every row passed that version's rule checks.
 - Evaluator: rule checks plus an independent Gemini Flash-Lite judge (463 PASS, 11 PARTIAL, 26 FAIL) and a usage report (633 calls, 2.35M tokens, $0 on the free tier).
 
+[2.1.0]: https://github.com/esammostafa9-cloud/campaign-budget-agent/releases/tag/v2.1.0
 [2.0.0]: https://github.com/esammostafa9-cloud/campaign-budget-agent/releases/tag/v2.0.0
 [1.0.0]: reports/v1.0.0

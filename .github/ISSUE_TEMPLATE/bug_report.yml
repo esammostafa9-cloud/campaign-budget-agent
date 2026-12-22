@@ -25,6 +25,6 @@ body:
     id: setup
     attributes:
       label: Setup
-      placeholder: v2.0.0, Docker on Windows 11
+      placeholder: v2.1.0, Docker on Windows 11
     validations:
       required: true

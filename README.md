@@ -8,11 +8,28 @@
 
 [![tests](https://github.com/esammostafa9-cloud/campaign-budget-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/esammostafa9-cloud/campaign-budget-agent/actions/workflows/ci.yml) [![security](https://github.com/esammostafa9-cloud/campaign-budget-agent/actions/workflows/security.yml/badge.svg)](https://github.com/esammostafa9-cloud/campaign-budget-agent/actions/workflows/security.yml) ![Python 3.11](https://img.shields.io/badge/python-3.11-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-[Example](#a-real-example) · [How it works](#how-it-works) · [Results](#what-the-contest-taught-me) · [Quick start](#quick-start) · [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md)
+[Demo](#see-it-work) · [Example](#a-real-example) · [How it works](#how-it-works) · [Results](#what-the-contest-taught-me) · [Quick start](#quick-start) · [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md)
 
 </div>
 
 I built the first version alone in 24 hours for [HackerRank Orchestrate, December 2026](https://www.hackerrank.com/contests/hackerrank-orchestrate-december26/challenges/are-the-campaigns-working) and finished **707th of 4,459**. Then I read every plan the judge had marked down and rebuilt the agent around what I learned. This repository holds that second version.
+
+## See it work
+
+<div align="center">
+<img src="docs/media/demo.gif" alt="Terminal recording: the agent rejects the cheapest ad because it breaks the client's limit, funds two others, and leaves 10 dollars unspent. Then the evaluator accepts all 37 worked plans." width="900">
+</div>
+
+With [Docker](https://docs.docker.com/get-docker/), you can run this without an API key:
+
+```bash
+git clone https://github.com/esammostafa9-cloud/campaign-budget-agent.git && cd campaign-budget-agent &&
+git clone --depth 1 https://github.com/interviewstreet/hackerrank-orchestrate-december26.git .official &&
+mv .official/dataset dataset &&
+docker compose run --rm agent show case_465
+```
+
+This is the Python half of the agent: evidence, limits and arithmetic. The model half reads the client's wording and writes the explanation, and needs a free key ([quick start](#quick-start)).
 
 ## At a glance
 
@@ -22,12 +39,12 @@ I built the first version alone in 24 hours for [HackerRank Orchestrate, Decembe
 | **Safe money handling:** whole dollars, every cap enforced, and a plan that breaks a rule is never written | [`planning/allocation.py`](src/campaign_agent/planning/allocation.py), [`verification.py`](src/campaign_agent/planning/verification.py) |
 | **Honest evaluation:** a second reading of the rules that found 29 bad plans in my own submission | [`evaluation/`](src/campaign_agent/evaluation) |
 | **Running on a free tier:** pacing, retries, caching and runs that resume | [`llm/`](src/campaign_agent/llm), [`runs.py`](src/campaign_agent/runs.py) |
-| **Engineering:** 189 offline tests, type checks, a locked-down container, security scans in CI | [`tests/`](tests), [workflows](.github/workflows) |
+| **Engineering:** 191 offline tests, type checks, a locked-down container, security scans in CI | [`tests/`](tests), [workflows](.github/workflows) |
 
 | | Version 1, submitted | Version 2, this code |
 |---|---|---|
 | Where | its [reports](reports); the code is not published, because its history contains HackerRank's dataset | [`src/campaign_agent/`](src/campaign_agent) |
-| Tested with | the live models, all 500 requests | 189 offline tests, including all 500 requests, without a live model |
+| Tested with | the live models, all 500 requests | 191 offline tests, including all 500 requests, without a live model |
 
 All live results on this page come from version 1. Version 2 has not been run against the live models, so I claim no live score for it.
 
@@ -58,13 +75,11 @@ The cheapest ad is the wrong one to buy, and the last $10 stays unspent because 
 ## How it works
 
 ```mermaid
-flowchart TB
-    Q["Request, records, images and videos<br/>nothing dated after the cutoff"] --> D
-    D["<b>1. Decide</b> (model)<br/>quote the client's terms, choose the ranking"] --> G
-    G["<b>Check</b> (Python)<br/>is every quote really in the source?"] --> A
-    A["<b>2. Allocate</b> (Python)<br/>rank the ads, fill the budget in whole dollars"] --> X
-    X["<b>3. Explain</b> (model)<br/>write up the final amounts, creatives and tests"] --> K
-    K["<b>Verify</b> (Python)<br/>refuse any plan that breaks a rule"] --> R["Checked plan and trace"]
+flowchart LR
+    E["<b>Evidence</b><br/>Python<br/>nothing after<br/>the cutoff"] --> D["<b>1. Decide</b><br/>model<br/>quotes the<br/>client's terms"]
+    D --> A["<b>2. Allocate</b><br/>Python<br/>checks quotes,<br/>splits the budget"]
+    A --> X["<b>3. Explain</b><br/>model<br/>writes up the<br/>final amounts"]
+    X --> V["<b>Verify</b><br/>Python<br/>refuses any<br/>broken rule"]
 ```
 
 1. **Decide.** The model reads the question, the limits and the creative notes, and reports the terms that Python cannot see: a cap shared by several ads, a signed value per order, "one booking only", or a creative that breaks an approval condition. Each term must come with an exact quote. Python looks the quote up in the source and ignores any term it cannot find.
@@ -111,18 +126,16 @@ The uncomfortable part: version 1's evaluator shared version 1's blind spots. Ve
 | Evidence tables compared with version 1, all 537 requests | identical |
 | Worked sample metrics and hard rules | all 37 samples reproduced |
 | Requests that get a valid plan when the terms are read correctly | 500 of 500 |
-| Automated tests, no network and no key | 189 passing, over 90% of the code covered |
+| Automated tests, no network and no key | 191 passing, over 90% of the code covered |
 | How well the live model reads the terms | not measured |
 
 The third row uses the evaluator's own reading in place of the model. It proves the Python half, not the model half.
 
 ## Quick start
 
-You need [Docker](https://docs.docker.com/get-docker/). The dataset belongs to HackerRank, so it is not stored here; the second command fetches it from their public starter repository.
+Start with the command under [See it work](#see-it-work). The dataset belongs to HackerRank, so it is not stored here; the command fetches it from their public starter repository. Then check the setup:
 
 ```bash
-git clone https://github.com/esammostafa9-cloud/campaign-budget-agent.git && cd campaign-budget-agent
-git clone --depth 1 https://github.com/interviewstreet/hackerrank-orchestrate-december26.git .official && mv .official/dataset dataset
 docker compose run --rm agent check
 ```
 
@@ -133,7 +146,7 @@ creatives 88 files
 provider  gemini: key MISSING (GEMINI_API_KEY); planner=gemma-4-31b-it, vision=gemini-3.8-flash, judge=gemini-3.5-flash-lite
 ```
 
-Still without a key, the evaluator can check HackerRank's 37 worked plans, which it must all accept:
+Still without a key, look at any other request with `show`, or let the evaluator check HackerRank's 37 worked plans. It must accept them all:
 
 ```bash
 docker compose run --rm agent evaluate --samples --no-judge --output ../data/sample_output.csv --out samples.md
