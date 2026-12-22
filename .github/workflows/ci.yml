@@ -1,0 +1,66 @@
+name: tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch the dataset from HackerRank's starter repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: interviewstreet/hackerrank-orchestrate-december26
+          path: .official
+          sparse-checkout: dataset
+          persist-credentials: false
+      - run: mv .official/dataset dataset && rm -rf .official
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951  # v10.4.2
+        with:
+          version: "0.14.0"
+          python-version: "3.11"
+          enable-cache: true
+      - run: uv sync --locked
+      - run: uv run --no-sync ruff check src tests
+      - run: uv run --no-sync ruff format --check src tests
+      - run: uv run --no-sync mypy
+      - name: "Tests (no key, no network: model replies are scripted)"
+        run: uv run --no-sync pytest -q --cov --cov-fail-under=85
+
+  docker:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Fetch the dataset from HackerRank's starter repository
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
+        with:
+          repository: interviewstreet/hackerrank-orchestrate-december26
+          path: .official
+          sparse-checkout: dataset
+          persist-credentials: false
+      - run: mv .official/dataset dataset && rm -rf .official
+      - run: docker compose build agent
+      - name: Read the dataset inside the container
+        run: docker compose run --rm agent check
+      - name: Check HackerRank's worked plans inside the container
+        run: |
+          chmod 777 results   # the runner's user id differs from the container's
+          docker compose run --rm agent evaluate --samples --no-judge --output /data/sample_output.csv --out samples.md
+          grep "Verdicts: PASS (checks only) 37\." results/samples.md
+          grep "exact allocations 37/37" results/samples.md

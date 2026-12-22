@@ -1,0 +1,26 @@
+# docker compose run --rm agent check            needs dataset/, no key
+# docker compose run --rm agent run --samples    needs .env as well
+# docker compose run --rm test                   lint, types and tests
+services:
+  agent:
+    build: { context: ., target: runtime }
+    image: campaign-agent
+    env_file:
+      - path: ${CAMPAIGN_ENV_FILE:-.env}
+        required: false
+    environment:
+      CAMPAIGN_DATASET_DIR: /data
+      CAMPAIGN_STATE_DIR: /work/state
+      CAMPAIGN_ENV_FILE: /nonexistent
+    volumes:
+      - ./dataset:/data:ro
+      - ./results:/work
+    read_only: true
+    tmpfs: [/tmp]
+    cap_drop: [ALL]
+    security_opt: ["no-new-privileges:true"]
+  test:
+    build: { context: ., target: test }
+    image: campaign-agent-test
+    volumes:
+      - ./dataset:/app/dataset:ro
