@@ -201,7 +201,7 @@ def main(argv: list[str] | None = None) -> int:
     except StopRun as error:
         print(f"stopped: {scrub(str(error))[:240]}. Finished work is kept; rerun to resume.", file=sys.stderr)
     except FileNotFoundError as error:
-        print(f"file not found: {error.filename or error}. See 'Quick start' in the README.", file=sys.stderr)
+        print(f"file not found: {error.filename or error}. See 'Demo' in the README.", file=sys.stderr)
     except RuntimeError as error:
         print(f"error: {scrub(str(error))}", file=sys.stderr)
     return 1

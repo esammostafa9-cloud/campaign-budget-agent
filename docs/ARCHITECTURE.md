@@ -64,4 +64,6 @@ HackerRank's 37 worked plans.
 - The evaluator's term patterns cover the wordings in this dataset only.
 - The grounding check finds figures and ids that are not in the evidence. It does not notice a real figure used in the
   wrong sentence.
+- Videos are read from sampled frames. Sound is not used.
+- Planning takes two model calls per request instead of one, so a run uses more tokens than version 1.
 - Creative approval conditions depend on the vision notes. If a note misses a detail, so does the exclusion.

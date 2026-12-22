@@ -5,7 +5,7 @@ Issues and small, focused pull requests are welcome. The files in `reports/v1.0.
 ## Set up
 
 1. Install [uv](https://docs.astral.sh/uv/).
-2. Get the dataset as shown in the [quick start](README.md#quick-start). Tests that need it are skipped when it is missing.
+2. Get the code and the dataset with the first three lines of the [demo command](README.md#demo). Tests that need it are skipped when it is missing.
 3. Run `uv sync`.
 
 ## Before you open a pull request
