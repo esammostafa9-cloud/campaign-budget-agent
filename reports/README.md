@@ -9,4 +9,4 @@
 
 They mention files such as `code/llm.py`, which belong to the contest layout and are not in this repository.
 
-These verdicts come from version 1's own evaluator, which was too kind. The [README](../README.md#what-the-contest-taught-me) explains why.
+These verdicts come from version 1's own evaluator, which was too kind. The [README](../README.md#results) explains why.

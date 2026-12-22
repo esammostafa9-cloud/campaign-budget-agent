@@ -3,6 +3,12 @@
 All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Semantic Versioning](https://semver.org/).
 
+## [2.1.1] - 2026-12-23
+
+### Changed
+- The README is half as long. Security details are in the security policy, and known limits are in the architecture document.
+- A new banner shows a real decision, and the recording starts on its result.
+
 ## [2.1.0] - 2026-12-23
 
 ### Added
@@ -34,13 +40,14 @@ The first version in this repository: a rebuild after studying the submitted run
 
 ## [1.0.0] - 2026-12-13
 
-Submitted to HackerRank Orchestrate (December 2026), "Are the Campaigns Working?". The code of this version is not published, because its history contains HackerRank's dataset. Its reports are in [reports/v1.0.0](reports/v1.0.0).
+Submitted to HackerRank Orchestrate (December 2026), "Are the Campaigns Working?". This repository starts with version 2; the reports of version 1 are in [reports/v1.0.0](reports/v1.0.0).
 
 ### Added
 - Budget agent: read-only SQLite tools with a cutoff date, a Python evidence table, one Gemma 4 31B planning decision per request, cached Gemini Flash creative notes, and a Python verifier with one repair round.
 - A full run over 500 requests. Every row passed that version's rule checks.
 - Evaluator: rule checks plus an independent Gemini Flash-Lite judge (463 PASS, 11 PARTIAL, 26 FAIL) and a usage report (633 calls, 2.35M tokens, $0 on the free tier).
 
+[2.1.1]: https://github.com/esammostafa9-cloud/campaign-budget-agent/releases/tag/v2.1.1
 [2.1.0]: https://github.com/esammostafa9-cloud/campaign-budget-agent/releases/tag/v2.1.0
 [2.0.0]: https://github.com/esammostafa9-cloud/campaign-budget-agent/releases/tag/v2.0.0
 [1.0.0]: reports/v1.0.0
