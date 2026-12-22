@@ -4,6 +4,7 @@ import pytest
 from conftest import DATASET
 
 from campaign_agent import cli, output
+from campaign_agent.data.request import load_requests
 
 
 @pytest.fixture(autouse=True)
@@ -38,6 +39,25 @@ def test_the_worked_plans_can_be_checked_without_a_model(tmp_path, capsys):
     report = (tmp_path / "reports" / "samples.md").read_text(encoding="utf-8")
     assert "Verdicts: PASS (checks only) 37." in report
     assert "exact allocations 37/37" in report
+
+
+@pytest.mark.dataset
+def test_show_explains_one_request_without_a_model(capsys):
+    assert cli.main(["show", "case_465"]) == 0
+    printed = capsys.readouterr().out
+    lines = {line.split()[0]: line for line in printed.splitlines() if line.startswith("ad_")}
+    assert "not funded: misses the secondary limit" in lines["ad_154"]
+    assert lines["ad_37"].endswith("$57")
+    assert lines["ad_38"].endswith("$88")
+    assert "$10 stays unallocated" in printed
+    assert "only a model run reads" in printed
+
+
+@pytest.mark.dataset
+def test_show_works_for_every_request(capsys):
+    for request in load_requests(DATASET / "marketing_requests.csv"):
+        assert cli.main(["show", request.case_id]) == 0
+        assert request.case_id in capsys.readouterr().out
 
 
 def test_a_missing_dataset_is_explained(tmp_path, monkeypatch, capsys):

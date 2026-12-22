@@ -1,6 +1,7 @@
 """campaign-agent: plan campaign budgets, evaluate the plans, and report what they cost.
 
 campaign-agent check                   check the dataset and the settings, no model call
+campaign-agent show case_465           evidence and budget split for one request, no model call
 campaign-agent describe                read every creative once with the vision model
 campaign-agent run                     plan every request and write output.csv (resumable)
 campaign-agent run --cases case_01     plan selected requests only
@@ -24,7 +25,10 @@ from campaign_agent.evaluation import report, usage
 from campaign_agent.llm import LLM, StopRun, scrub
 from campaign_agent.llm.settings import Settings
 from campaign_agent.llm.usage import read_jsonl
+from campaign_agent.planning.allocation import allocate
 from campaign_agent.planning.planner import Planner
+from campaign_agent.planning.rendering import leftover_reason, place
+from campaign_agent.planning.terms import Terms
 from campaign_agent.runs import RunStore, run_cases
 
 
@@ -50,6 +54,41 @@ def check(args: argparse.Namespace) -> int:
         key = "set" if endpoint.api_key else f"MISSING ({endpoint.provider.key_env})"
         models = ", ".join(f"{role}={model}" for role, model in endpoint.models.items())
         print(f"provider  {endpoint.name}: key {key}; {models}")
+    return 0
+
+
+def show(args: argparse.Namespace) -> int:
+    """The Python half of a plan: evidence, eligibility and arithmetic, without the terms a model would read."""
+    requests = load_requests(_requests_file(args), [args.case])
+    if not requests:
+        print(f"no request called {args.case}", file=sys.stderr)
+        return 1
+    request = requests[0]
+    evidence = gather(request)
+    allocation = allocate(evidence, Terms())
+    print(f"{request.case_id}: ${request.budget_usd:g} to spend, evidence up to {request.as_of}")
+    print(f"goal   {request.objective}")
+    print(f"limit  {request.secondary_metric} {request.secondary_operator} {request.secondary_limit_pct:g}%\n")
+    table = [("ad", "placement", request.objective, request.secondary_metric, "cap", "decision")]
+    for row in evidence.rows:
+        amount = allocation.amounts.get(row.row_id)
+        reason = row.not_qualified or allocation.not_funded.get(row.row_id)
+        table.append(
+            (
+                row.ad_id,
+                place(evidence, row.scope_id),
+                "-" if row.primary.value is None else f"{row.primary.value:g}",
+                "-" if row.secondary.value is None else f"{row.secondary.value:g}%",
+                "-" if row.cap_usd is None else f"${row.cap_usd:g}",
+                f"${amount}" if amount is not None else f"not funded: {reason}",
+            )
+        )
+    widths = [max(len(line[column]) for line in table) for column in range(len(table[0]))]
+    for line in table:
+        print("  ".join(cell.ljust(width) for cell, width in zip(line, widths, strict=True)).rstrip())
+    if allocation.unallocated_usd:
+        print(f"\n${allocation.unallocated_usd:g} stays unallocated: {leftover_reason(allocation)}")
+    print("\nRules and arithmetic only: only a model run reads the terms written in the client's question.")
     return 0
 
 
@@ -118,6 +157,12 @@ def _parser() -> argparse.ArgumentParser:
 
     command = commands.add_parser("check", parents=[selection], help="check the dataset and settings")
     command.set_defaults(action=check)
+
+    command = commands.add_parser("show", help="evidence and budget split for one request, no model call")
+    command.add_argument("case", help="a case id, such as case_465")
+    command.add_argument("--requests", type=Path, help="request CSV (default: the 500 scored requests)")
+    command.add_argument("--samples", action="store_true", help="look in the 37 worked samples instead")
+    command.set_defaults(action=show)
 
     command = commands.add_parser("describe", help="read every creative once with the vision model")
     command.add_argument("--run-id", default="creatives")
