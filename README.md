@@ -1,19 +1,28 @@
-# Campaign Budget Agent
+<div align="center">
 
-![Campaign Budget Agent: the model decides, Python allocates, the model explains](docs/media/banner.png)
+<img src="docs/media/banner.png" alt="Campaign Budget Agent: the model decides, Python allocates, the model explains" width="820">
 
-An LLM agent that tells a marketing agency which ads to fund, where, and with how much, using only the evidence available on the decision date. The model reads and reasons. Python does every sum and enforces every rule.
+<h1>Campaign Budget Agent</h1>
 
-```bash
-docker compose run --rm agent check     # after "Quick start" below: no API key needed
-```
+**An LLM agent that decides which ads to fund, where, and with how much. The model reads and explains; Python does every sum and enforces every rule.**
 
-[![tests](https://github.com/esammostafa9-cloud/campaign-budget-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/esammostafa9-cloud/campaign-budget-agent/actions/workflows/ci.yml)
-[![security](https://github.com/esammostafa9-cloud/campaign-budget-agent/actions/workflows/security.yml/badge.svg)](https://github.com/esammostafa9-cloud/campaign-budget-agent/actions/workflows/security.yml)
-![Python 3.11](https://img.shields.io/badge/python-3.11-blue)
-![License: MIT](https://img.shields.io/badge/license-MIT-green)
+[![tests](https://github.com/esammostafa9-cloud/campaign-budget-agent/actions/workflows/ci.yml/badge.svg)](https://github.com/esammostafa9-cloud/campaign-budget-agent/actions/workflows/ci.yml) [![security](https://github.com/esammostafa9-cloud/campaign-budget-agent/actions/workflows/security.yml/badge.svg)](https://github.com/esammostafa9-cloud/campaign-budget-agent/actions/workflows/security.yml) ![Python 3.11](https://img.shields.io/badge/python-3.11-blue) ![License: MIT](https://img.shields.io/badge/license-MIT-green)
 
-I built this alone in 24 hours for [HackerRank Orchestrate, December 2026](https://www.hackerrank.com/contests/hackerrank-orchestrate-december26/challenges/are-the-campaigns-working) and finished **707th of 4,459**. Afterwards I read every plan the judge had marked down and rebuilt the agent around what I learned. This repository holds that second version.
+[Example](#a-real-example) · [How it works](#how-it-works) · [Results](#what-the-contest-taught-me) · [Quick start](#quick-start) · [Architecture](docs/ARCHITECTURE.md) · [Decisions](docs/DECISIONS.md)
+
+</div>
+
+I built the first version alone in 24 hours for [HackerRank Orchestrate, December 2026](https://www.hackerrank.com/contests/hackerrank-orchestrate-december26/challenges/are-the-campaigns-working) and finished **707th of 4,459**. Then I read every plan the judge had marked down and rebuilt the agent around what I learned. This repository holds that second version.
+
+## At a glance
+
+| What to look for | Where to find it |
+|---|---|
+| **Reliable use of an LLM:** a client's term counts only if the model quotes it word for word | [`planning/terms.py`](src/campaign_agent/planning/terms.py) |
+| **Safe money handling:** whole dollars, every cap enforced, and a plan that breaks a rule is never written | [`planning/allocation.py`](src/campaign_agent/planning/allocation.py), [`verification.py`](src/campaign_agent/planning/verification.py) |
+| **Honest evaluation:** a second reading of the rules that found 29 bad plans in my own submission | [`evaluation/`](src/campaign_agent/evaluation) |
+| **Running on a free tier:** pacing, retries, caching and runs that resume | [`llm/`](src/campaign_agent/llm), [`runs.py`](src/campaign_agent/runs.py) |
+| **Engineering:** 189 offline tests, type checks, a locked-down container, security scans in CI | [`tests/`](tests), [workflows](.github/workflows) |
 
 | | Version 1, submitted | Version 2, this code |
 |---|---|---|
@@ -49,18 +58,13 @@ The cheapest ad is the wrong one to buy, and the last $10 stays unspent because 
 ## How it works
 
 ```mermaid
-flowchart LR
-    Q[Request] --> T[Read-only tools<br/>nothing after the cutoff]
-    T --> E[Evidence table<br/>metrics, caps, eligibility]
-    M[Images and videos] --> V[Vision model<br/>notes, cached]
-    E --> D{{1. Decide<br/>LLM reads the terms}}
-    V --> D
-    D --> G[Check every quote<br/>against the source]
-    G --> A[2. Allocate<br/>Python ranks and funds]
-    A --> X{{3. Explain<br/>LLM writes the plan up}}
-    X --> K[Hard rules<br/>and invented figures]
-    K --> R[Checked row + trace]
-    R --> J[Evaluator<br/>own rules + LLM judge]
+flowchart TB
+    Q["Request, records, images and videos<br/>nothing dated after the cutoff"] --> D
+    D["<b>1. Decide</b> (model)<br/>quote the client's terms, choose the ranking"] --> G
+    G["<b>Check</b> (Python)<br/>is every quote really in the source?"] --> A
+    A["<b>2. Allocate</b> (Python)<br/>rank the ads, fill the budget in whole dollars"] --> X
+    X["<b>3. Explain</b> (model)<br/>write up the final amounts, creatives and tests"] --> K
+    K["<b>Verify</b> (Python)<br/>refuse any plan that breaks a rule"] --> R["Checked plan and trace"]
 ```
 
 1. **Decide.** The model reads the question, the limits and the creative notes, and reports the terms that Python cannot see: a cap shared by several ads, a signed value per order, "one booking only", or a creative that breaks an approval condition. Each term must come with an exact quote. Python looks the quote up in the source and ignores any term it cannot find.
