@@ -1,0 +1,69 @@
+[build-system]
+requires = ["hatchling>=1.27"]
+build-backend = "hatchling.build"
+
+[project]
+name = "campaign-agent"
+description = "An LLM agent that splits ad budgets using only evidence available on the decision date, with every number checked in Python."
+readme = "README.md"
+requires-python = ">=3.11"
+license = "MIT"
+license-files = ["LICENSE"]
+dynamic = ["version"]
+dependencies = [
+    "openai>=3.68,<4",
+    "opencv-python-headless>=5.1,<6",
+    "pydantic>=2.14,<3",
+    "python-dotenv>=1.2,<2",
+]
+
+[project.urls]
+Repository = "https://github.com/esammostafa9-cloud/campaign-budget-agent"
+Changelog = "https://github.com/esammostafa9-cloud/campaign-budget-agent/blob/main/CHANGELOG.md"
+
+[project.scripts]
+campaign-agent = "campaign_agent.cli:main"
+
+[dependency-groups]
+dev = ["mypy>=1.18", "pytest>=9", "pytest-cov>=6", "ruff>=0.14"]
+
+[tool.hatch.version]
+path = "src/campaign_agent/__init__.py"
+
+[tool.hatch.build.targets.wheel]
+packages = ["src/campaign_agent"]
+
+[tool.hatch.build.targets.sdist]
+include = ["/src", "/tests", "/README.md", "/LICENSE"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "--strict-markers"
+markers = ["dataset: needs HackerRank's dataset folder"]
+
+[tool.coverage.run]
+source = ["campaign_agent"]
+branch = true
+
+[tool.ruff]
+line-length = 120
+extend-exclude = ["dataset"]
+
+[tool.ruff.lint]
+select = ["E", "F", "W", "I", "UP", "B", "C4", "SIM", "RUF", "S", "PTH", "RET", "ARG", "T10"]
+ignore = [
+    "S608",   # the only formatted SQL is a list of "?" placeholders; values are always bound
+    "PTH123", # open() with newline="" is the csv module's documented use
+]
+
+[tool.ruff.lint.per-file-ignores]
+"tests/*" = ["S101", "ARG"]
+
+[tool.mypy]
+packages = ["campaign_agent"]
+check_untyped_defs = true
+warn_unused_ignores = true
+
+[[tool.mypy.overrides]]
+module = ["cv2.*"]
+ignore_missing_imports = true

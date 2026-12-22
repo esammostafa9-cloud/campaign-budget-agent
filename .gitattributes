@@ -1,0 +1,6 @@
+# Our own files use LF everywhere, whatever core.autocrlf says.
+* text=auto eol=lf
+*.png binary
+*.jpg binary
+*.mp4 binary
+*.sqlite binary

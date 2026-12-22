@@ -1,0 +1,26 @@
+# Secrets
+.env
+.env.*
+!.env.example
+
+# HackerRank's dataset is not redistributed here. The README says where to get it.
+/dataset/
+/.official/
+
+# Your own runs
+/results/*
+!/results/.gitkeep
+/output.csv
+/reports/evaluation.md
+/reports/usage.md
+.cache/
+
+# Python and tools
+.venv/
+__pycache__/
+*.pyc
+/dist/
+.coverage
+.mypy_cache/
+.pytest_cache/
+.ruff_cache/
