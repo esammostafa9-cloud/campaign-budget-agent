@@ -1,0 +1,16 @@
+name: Idea
+description: Something the agent or its evaluator should do
+labels: ["enhancement"]
+body:
+  - type: textarea
+    id: need
+    attributes:
+      label: What can you not do today?
+      description: A concrete request or budget question helps more than a general wish.
+    validations:
+      required: true
+  - type: textarea
+    id: idea
+    attributes:
+      label: Your suggestion
+      description: Say whether the model or Python should do it, if you have a view.

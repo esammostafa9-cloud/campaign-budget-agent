@@ -1,0 +1,5 @@
+blank_issues_enabled: false
+contact_links:
+  - name: Security problem
+    url: https://github.com/esammostafa9-cloud/campaign-budget-agent/security/policy
+    about: Please read the security policy and report it in private.

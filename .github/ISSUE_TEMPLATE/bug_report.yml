@@ -1,0 +1,30 @@
+name: Bug report
+description: A command fails, or a plan or verdict looks wrong
+labels: ["bug"]
+body:
+  - type: textarea
+    id: summary
+    attributes:
+      label: Problem
+      description: Which command did you run, and how did the result differ from what the README says?
+    validations:
+      required: true
+  - type: input
+    id: case
+    attributes:
+      label: Request id
+      description: Only if the problem concerns one plan. The id is enough; please do not paste HackerRank's data.
+      placeholder: case_54
+  - type: textarea
+    id: output
+    attributes:
+      label: Terminal output
+      description: Copy it as text, and check that it contains no API key.
+      render: text
+  - type: input
+    id: setup
+    attributes:
+      label: Setup
+      placeholder: v2.0.0, Docker on Windows 11
+    validations:
+      required: true
