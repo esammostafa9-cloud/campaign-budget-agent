@@ -9,7 +9,7 @@ Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Sem
 - On Linux, a user whose id is not 1000 got a traceback when a command could not write to `results/`. The message now says how to run the container as yourself, and CI tests that command.
 
 ### Changed
-- The banner and README say that the data is synthetic and comes from the challenge.
+- The banner and README say that the figures are synthetic and come from the challenge.
 - The documents state when the model, and not Python, sets the funding order.
 
 ## [2.1.1] - 2026-12-23

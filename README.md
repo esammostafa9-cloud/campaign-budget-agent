@@ -12,7 +12,7 @@
 
 </div>
 
-A marketing agency has 500 budget requests from 30 client campaigns. Each client has a fixed budget, one result to improve and one limit to respect. The records sit in SQLite databases, images, videos and free text, and a single sentence in a client's question can change the answer. All the data is synthetic and comes from the challenge.
+A marketing agency has 500 budget requests from 30 client campaigns. Each client has a fixed budget, one result to improve and one limit to respect. The records sit in SQLite databases, images, videos and free text, and a single sentence in a client's question can change the answer. The figures are synthetic and come from the challenge.
 
 I built the first version of this agent solo in 24 hours for [HackerRank Orchestrate, December 2026](https://www.hackerrank.com/contests/hackerrank-orchestrate-december26/challenges/are-the-campaigns-working) and finished **707th of 4,459 (top 16%)**. Then I studied every plan the judge had marked down and rebuilt it. This repository holds the rebuilt version.
 
