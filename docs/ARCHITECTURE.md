@@ -28,7 +28,8 @@ check. If a term fails the check, the model gets one chance to correct it, and t
 trace.
 
 **Ranking keys instead of free ordering.** The model picks *how* to rank (`objective`, `per_dollar`, or `custom` when
-the client asks for something else). It cannot get an order wrong by doing arithmetic.
+the client asks for something else). For the first two, Python computes the order, so the model cannot get it wrong by
+doing arithmetic. For `custom`, the model lists the rows and Python still enforces every limit.
 
 **An evaluator that does not share the planner's code for terms.** `evaluation/signed_terms.py` reads shared caps,
 signed values and one-booking terms with its own patterns. If planner and evaluator used the same reading, the

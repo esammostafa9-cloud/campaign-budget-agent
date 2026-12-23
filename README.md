@@ -1,6 +1,6 @@
 <div align="center">
 
-<img src="docs/media/banner.png" alt="Campaign Budget Agent. A real request: 155 dollars to spend on three ads. The cheapest is rejected because 13.4% of its results are invalid and the limit is 8%. The other two get 57 and 88 dollars, and 10 dollars stay unspent. Five steps alternate between Python and the model: evidence, decide, allocate, explain, verify." width="900">
+<img src="docs/media/banner.png" alt="Campaign Budget Agent. A request from the challenge: 155 dollars to spend on three ads. The cheapest is rejected because 13.4% of its results are invalid and the limit is 8%. The other two get 57 and 88 dollars, and 10 dollars stay unspent. Five steps alternate between Python and the model: evidence, decide, allocate, explain, verify." width="900">
 
 <h1>Campaign Budget Agent</h1>
 
@@ -12,7 +12,7 @@
 
 </div>
 
-A marketing agency has 500 budget requests from 30 client campaigns. Each client has a fixed budget, one result to improve and one limit to respect. The records sit in SQLite databases, images, videos and free text, and a single sentence in a client's question can change the answer.
+A marketing agency has 500 budget requests from 30 client campaigns. Each client has a fixed budget, one result to improve and one limit to respect. The records sit in SQLite databases, images, videos and free text, and a single sentence in a client's question can change the answer. All the data is synthetic and comes from the challenge.
 
 I built the first version of this agent solo in 24 hours for [HackerRank Orchestrate, December 2026](https://www.hackerrank.com/contests/hackerrank-orchestrate-december26/challenges/are-the-campaigns-working) and finished **707th of 4,459 (top 16%)**. Then I studied every plan the judge had marked down and rebuilt it. This repository holds the rebuilt version.
 
@@ -43,8 +43,8 @@ flowchart LR
     X --> V["<b>Verify</b><br/>Python<br/>refuses any<br/>broken rule"]
 ```
 
-1. **Decide.** The model finds the terms that are written in plain language, such as a cap shared by several ads or "one booking only". It must quote each one exactly. Python looks the quote up in the source and ignores any term it cannot find.
-2. **Allocate.** Python ranks the qualifying ads and fills the budget in whole dollars.
+1. **Decide.** The model finds the terms that are written in plain language, such as a cap shared by several ads or "one booking only". It must quote each one exactly. Python looks the quote up in the source and ignores any term it cannot find. The model also picks the ranking rule, or lists the order itself when a client asks for something unusual.
+2. **Allocate.** Python applies that ranking to the ads that qualify and fills the budget in whole dollars.
 3. **Explain.** Only now does the model write the reasoning, creative advice and A/B tests, starting from the final amounts.
 
 A plan that breaks a rule is never saved, whatever the model says. Gemma 4 31B plans, Gemini 3.8 Flash describes the images and videos, and Gemini 3.5 Flash-Lite judges the finished plans.
@@ -55,7 +55,7 @@ A plan that breaks a rule is never saved, whatever the model says. Gemma 4 31B p
 | [`planning/allocation.py`](src/campaign_agent/planning/allocation.py) | Turning a ranking into exact amounts |
 | [`evaluation/`](src/campaign_agent/evaluation) | Rule checks and an LLM judge that do not trust the planner |
 | [`llm/`](src/campaign_agent/llm) | Rate limits, retries, caching and runs that resume |
-| [`tests/`](tests) | 191 tests that need no network and no key |
+| [`tests/`](tests) | 193 tests that need no network and no key |
 
 ## Results
 
@@ -68,7 +68,7 @@ That looked good, so I read the failures one by one, and wrote a stricter evalua
 | The reasoning was written before the amounts were set, so some texts contradicted the plan | Writes the explanation last, from the final amounts |
 | A shared cap in the client's question was missed in 9 of 18 cases | The model quotes the cap; Python enforces it |
 | "One booking only" was split into parts or left unfunded | Python compares whole bookings |
-| The model did a division itself and ranked the wrong ad first | Python does all the ranking |
+| The model did a division itself and ranked the wrong ad first | The model names the ranking rule; Python does the division |
 | The judge could not see what was spent, so it passed that mistake | The judge sees spend, limits and terms |
 
 Version 2 is tested offline: when the terms are read correctly, all 500 requests get a valid plan. It has **not** been run with the live models, so I claim no live score for it.
@@ -82,6 +82,8 @@ The command under [Demo](#demo) downloads the code, and the dataset from HackerR
 ```bash
 docker compose run --rm agent evaluate --samples --no-judge --output ../data/sample_output.csv --out samples.md
 ```
+
+On Linux, if this reports "no permission", add `--user "$(id -u):$(id -g)"` after `--rm`.
 
 To plan with the live models, copy `.env.example` to `.env` and add a free key from [Google AI Studio](https://aistudio.google.com):
 

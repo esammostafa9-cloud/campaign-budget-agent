@@ -202,6 +202,12 @@ def main(argv: list[str] | None = None) -> int:
         print(f"stopped: {scrub(str(error))[:240]}. Finished work is kept; rerun to resume.", file=sys.stderr)
     except FileNotFoundError as error:
         print(f"file not found: {error.filename or error}. See 'Demo' in the README.", file=sys.stderr)
+    except PermissionError as error:
+        print(
+            f"no permission to use {error.filename or error}. In Docker on Linux, run as yourself: "
+            'docker compose run --rm --user "$(id -u):$(id -g)" agent ...',
+            file=sys.stderr,
+        )
     except RuntimeError as error:
         print(f"error: {scrub(str(error))}", file=sys.stderr)
     return 1
