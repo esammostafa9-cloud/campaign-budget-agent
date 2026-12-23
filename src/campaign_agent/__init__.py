@@ -1,3 +1,3 @@
 """Campaign budget agent: the model reasons about the request, Python owns every number."""
 
-__version__ = "2.1.1"
+__version__ = "2.1.2"

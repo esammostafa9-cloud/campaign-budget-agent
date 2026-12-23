@@ -61,7 +61,7 @@ Each entry gives the decision, the alternative and the reason. Entries 1 to 9 we
 - **Why:** patterns only find wordings already seen, and a model without quotes can invent a cap. The quote keeps the model's flexibility and removes the trust.
 
 ### 12. Ranking keys, not a free order
-- **Decision:** the model chooses `objective`, `per_dollar` or `custom`. Python computes the order.
+- **Decision:** the model chooses `objective`, `per_dollar` or `custom`. Python computes the order for the first two. `custom` is for orders that neither can express: the model lists the rows, and every limit still applies.
 - **Alternative:** the model lists the rows itself, as in version 1.
 - **Why:** version 1 differed from the plain objective order in 16 of 500 requests, and one of those was an arithmetic mistake by the model. The one worked sample it missed was a division the model did itself.
 

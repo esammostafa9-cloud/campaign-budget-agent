@@ -60,7 +60,7 @@ jobs:
         run: docker compose run --rm agent check
       - name: Check HackerRank's worked plans inside the container
         run: |
-          chmod 777 results   # the runner's user id differs from the container's
-          docker compose run --rm agent evaluate --samples --no-judge --output /data/sample_output.csv --out samples.md
+          # the runner's user id differs from the container's, as it does for some Linux users
+          docker compose run --rm --user "$(id -u):$(id -g)" agent evaluate --samples --no-judge --output /data/sample_output.csv --out samples.md
           grep "Verdicts: PASS (checks only) 37\." results/samples.md
           grep "exact allocations 37/37" results/samples.md

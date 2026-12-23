@@ -66,6 +66,18 @@ def test_a_missing_dataset_is_explained(tmp_path, monkeypatch, capsys):
     assert "README" in capsys.readouterr().err
 
 
+@pytest.mark.parametrize("command", [["evaluate", "--samples", "--no-judge"], ["run", "--samples"]])
+def test_a_folder_that_cannot_be_written_is_explained(command, monkeypatch, capsys):
+    def refuse(*_):
+        raise PermissionError(13, "Permission denied", "samples.md")
+
+    monkeypatch.setattr(cli, "load_requests", refuse)
+    assert cli.main(command) == 1
+    printed = capsys.readouterr().err
+    assert "samples.md" in printed
+    assert '--user "$(id -u):$(id -g)"' in printed
+
+
 def test_usage_needs_logged_calls(capsys):
     assert cli.main(["usage", "--run-id", "none", "--count", "1"]) == 1
     assert "no calls logged" in capsys.readouterr().err
