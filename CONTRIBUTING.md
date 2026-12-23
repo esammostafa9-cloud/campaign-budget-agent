@@ -1,6 +1,6 @@
 # Contributing
 
-Issues and small, focused pull requests are welcome. The files in `reports/v1.0.0/` are the submitted contest reports and do not change.
+Issues and small, focused pull requests are welcome. Everyone who takes part follows the [code of conduct](.github/CODE_OF_CONDUCT.md). The files in `reports/v1.0.0/` are the submitted contest reports and do not change.
 
 ## Set up
 

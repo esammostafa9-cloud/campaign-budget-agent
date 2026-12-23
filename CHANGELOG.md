@@ -3,6 +3,11 @@
 All notable changes to this project are documented here.
 Format: [Keep a Changelog](https://keepachangelog.com/en/1.1.0/). Versions: [Semantic Versioning](https://semver.org/).
 
+## [Unreleased]
+
+### Added
+- A code of conduct and a pull request template.
+
 ## [2.1.2] - 2026-12-23
 
 ### Fixed

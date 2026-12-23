@@ -94,7 +94,7 @@ docker compose run --rm agent run                     # plan all 500; takes hour
 docker compose run --rm agent evaluate                # one verdict per request
 ```
 
-To work on the code without Docker, see the [contributing guide](CONTRIBUTING.md).
+To work on the code without Docker, see the [contributing guide](CONTRIBUTING.md). For help, see [support](.github/SUPPORT.md).
 
 ## License and credits
 
