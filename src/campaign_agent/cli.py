@@ -201,7 +201,10 @@ def main(argv: list[str] | None = None) -> int:
     except StopRun as error:
         print(f"stopped: {scrub(str(error))[:240]}. Finished work is kept; rerun to resume.", file=sys.stderr)
     except FileNotFoundError as error:
-        print(f"file not found: {error.filename or error}. See 'Demo' in the README.", file=sys.stderr)
+        hint = "See 'Demo' in the README."
+        if args.command == "evaluate" and error.filename == str(args.output):
+            hint = "Run `campaign-agent run` first or check the --output path."
+        print(f"file not found: {error.filename or error}. {hint}", file=sys.stderr)
     except PermissionError as error:
         print(
             f"no permission to use {error.filename or error}. In Docker on Linux, run as yourself: "

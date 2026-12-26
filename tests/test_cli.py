@@ -60,10 +60,22 @@ def test_show_works_for_every_request(capsys):
         assert request.case_id in capsys.readouterr().out
 
 
-def test_a_missing_dataset_is_explained(tmp_path, monkeypatch, capsys):
+@pytest.mark.parametrize("command", [["check"], ["evaluate", "--no-judge"]])
+def test_a_missing_dataset_is_explained(command, tmp_path, monkeypatch, capsys):
     monkeypatch.setenv("CAMPAIGN_DATASET_DIR", str(tmp_path / "nowhere"))
-    assert cli.main(["check"]) == 1
-    assert "README" in capsys.readouterr().err
+    assert cli.main(command) == 1
+    assert "See 'Demo' in the README" in capsys.readouterr().err
+
+
+def test_evaluate_suggests_running_the_agent_for_a_missing_output(tmp_path, capsys):
+    requests = tmp_path / "requests.csv"
+    requests.touch()
+    output = tmp_path / "missing.csv"
+    assert cli.main(["evaluate", "--requests", str(requests), "--no-judge", "--output", str(output)]) == 1
+    printed = capsys.readouterr().err
+    assert "missing.csv" in printed
+    assert "campaign-agent run" in printed
+    assert "README" not in printed
 
 
 @pytest.mark.parametrize("command", [["evaluate", "--samples", "--no-judge"], ["run", "--samples"]])
