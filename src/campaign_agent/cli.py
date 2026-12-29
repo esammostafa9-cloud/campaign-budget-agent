@@ -12,7 +12,9 @@ campaign-agent usage --run-id full     tokens and cost of one or more runs
 from __future__ import annotations
 
 import argparse
+import json
 import sys
+from dataclasses import asdict
 from pathlib import Path
 
 from campaign_agent import __version__, output
@@ -66,6 +68,24 @@ def show(args: argparse.Namespace) -> int:
     request = requests[0]
     evidence = gather(request)
     allocation = allocate(evidence, Terms())
+    if args.json:
+        result = {
+            "request": asdict(request),
+            "rows": [
+                {
+                    **asdict(row),
+                    "placement": place(evidence, row.scope_id),
+                    "reason": row.not_qualified or allocation.not_funded.get(row.row_id),
+                }
+                for row in evidence.rows
+            ],
+            "amounts": allocation.amounts,
+            "unallocated_usd": allocation.unallocated_usd,
+            "unallocated_reason": leftover_reason(allocation) if allocation.unallocated_usd else None,
+        }
+        print(json.dumps(result, indent=2))
+        return 0
+
     print(f"{request.case_id}: ${request.budget_usd:g} to spend, evidence up to {request.as_of}")
     print(f"goal   {request.objective}")
     print(f"limit  {request.secondary_metric} {request.secondary_operator} {request.secondary_limit_pct:g}%\n")
@@ -162,6 +182,7 @@ def _parser() -> argparse.ArgumentParser:
     command.add_argument("case", help="a case id, such as case_465")
     command.add_argument("--requests", type=Path, help="request CSV (default: the 500 scored requests)")
     command.add_argument("--samples", action="store_true", help="look in the 37 worked samples instead")
+    command.add_argument("--json", action="store_true", help="print the request, evidence and allocation as JSON")
     command.set_defaults(action=show)
 
     command = commands.add_parser("describe", help="read every creative once with the vision model")

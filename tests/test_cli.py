@@ -1,7 +1,9 @@
 """The command line, end to end where no model is needed."""
 
+import json
+
 import pytest
-from conftest import DATASET
+from conftest import DATASET, make_evidence
 
 from campaign_agent import cli, output
 from campaign_agent.data.request import load_requests
@@ -51,6 +53,34 @@ def test_show_explains_one_request_without_a_model(capsys):
     assert lines["ad_38"].endswith("$88")
     assert "$10 stays unallocated" in printed
     assert "only a model run reads" in printed
+
+
+def test_show_json_connects_evidence_to_amounts_without_a_dataset(monkeypatch, capsys):
+    evidence = make_evidence(scopes={"scope_1": 60}, limits=[("ad_2", 40, "Current clearance.")])
+    monkeypatch.setattr(cli, "load_requests", lambda path, cases: [evidence.request])
+    monkeypatch.setattr(cli, "gather", lambda request: evidence)
+
+    assert cli.main(["show", "case_1", "--json"]) == 0
+    captured = capsys.readouterr()
+    assert captured.err == ""
+    data = json.loads(captured.out)
+    assert data["request"]["case_id"] == "case_1"
+    assert {row["row_id"]: row["ad_id"] for row in data["rows"]} == {"R1": "ad_1", "R2": "ad_2"}
+    assert data["amounts"] == {"R2": 40, "R1": 20}
+    assert data["unallocated_usd"] == 40
+    assert sum(data["amounts"].values()) + data["unallocated_usd"] == data["request"]["budget_usd"]
+
+
+@pytest.mark.dataset
+def test_show_json_matches_the_worked_case(capsys):
+    assert cli.main(["show", "case_465", "--json"]) == 0
+    data = json.loads(capsys.readouterr().out)
+    assert data["request"]["case_id"] == "case_465"
+    funded = {(row["ad_id"], data["amounts"].get(row["row_id"])) for row in data["rows"]}
+    assert ("ad_37", 57) in funded
+    assert ("ad_38", 88) in funded
+    assert any(row["ad_id"] == "ad_154" and row["reason"] == "misses the secondary limit" for row in data["rows"])
+    assert data["unallocated_usd"] == 10
 
 
 @pytest.mark.dataset

@@ -33,6 +33,11 @@ mv .official/dataset dataset &&
 docker compose run --rm agent show case_465
 ```
 
+For scripts, `campaign-agent show case_465 --json` prints one object with the `request`,
+the evidence `rows`, funded `amounts` keyed by `row_id`, and `unallocated_usd`.
+Each unfunded row includes a `reason`. Like the table, this uses rules and arithmetic
+only, without calling a model.
+
 ## How it works
 
 ```mermaid
